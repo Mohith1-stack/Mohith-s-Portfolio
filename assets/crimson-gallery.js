@@ -369,7 +369,33 @@
   measure(); kickRails();
 })();
 
-/* Contact uses direct mail links; no external form service. */
+/* ===== Contact form (FormSubmit AJAX) ===== */
+(function () {
+  var f = document.getElementById('cgForm'); if (!f) return;
+  var st = document.getElementById('cgFormSt'), btn = f.querySelector('.cf-b'), bt = f.querySelector('.cf-bt');
+  var say = function (m, c) { st.textContent = m; st.className = 'cf-st ' + (c || ''); };
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = {}, bad = false;
+    ['name', 'email', 'subject', 'message'].forEach(function (k) {
+      var el = f.elements[k]; d[k] = (el.value || '').trim();
+      var ok = k === 'subject' || (k === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[k]) : d[k].length > 0);
+      el.classList.toggle('bad', !ok); if (!ok) { if (!bad) el.focus(); bad = true; }
+    });
+    if (bad) { say('Please fill in your name, a valid email and a message.', 'err'); return; }
+    if (f.elements._honey.value) return;
+    var to = f.getAttribute('data-to');
+    btn.disabled = true; bt.textContent = 'Sending…'; say('', '');
+    fetch('https://formsubmit.co/ajax/' + to, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name: d.name, email: d.email, subject: d.subject || '(none)', message: d.message, _subject: 'Portfolio message from ' + d.name, _replyto: d.email, _template: 'table', _captcha: 'false' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && (j.success === true || j.success === 'true')) { f.reset(); say('Thanks ' + d.name.split(' ')[0] + '! Your message was sent. I will get back to you soon.', 'ok'); }
+      else throw new Error('x');
+    }).catch(function () { say('Could not send right now. Please email me directly at ' + to + '.', 'err'); })
+      .then(function () { btn.disabled = false; bt.textContent = 'Send message'; });
+  });
+})();
 
 /* ===== Red click glow (mouse/pen only) ===== */
 (function () {

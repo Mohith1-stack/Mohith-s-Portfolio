@@ -437,11 +437,20 @@ section.off *,section.off *::before,section.off *::after,.mqs.off *,.mqs.off *::
    <a href="mailto:mohithdande3@gmail.com">Email</a>
   </div>
    </div>
-    <div class="cf rv" style="--d:3">
-   <h3 class="cf-h">Get in touch</h3>
-   <p class="cf-s">For collaborations, projects, or opportunities, reach me directly by email.</p>
-   <a class="cf-b" href="mailto:mohithdande3@gmail.com"><span>Email Mohith directly</span><span aria-hidden="true">↗</span></a>
-  </div>
+  <form class="cf rv" id="cgForm" style="--d:3" novalidate action="https://formsubmit.co/mohithdande3@gmail.com" method="POST" data-to="mohithdande3@gmail.com">
+   <input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_subject" value="New message from your portfolio">
+   <h3 class="cf-h">Send me a message</h3>
+   <p class="cf-s">Fill this in and it lands straight in my inbox.</p>
+   <div class="cf-r">
+    <label class="cf-f"><span>Name</span><input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your name"></label>
+    <label class="cf-f"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
+   </div>
+   <label class="cf-f"><span>Subject <i>(optional)</i></span><input name="subject" type="text" maxlength="120" placeholder="What is this about?"></label>
+   <label class="cf-f"><span>Message</span><textarea name="message" rows="5" required maxlength="2000" placeholder="Tell me about your project, idea or opportunity…"></textarea></label>
+   <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+   <button class="cf-b" type="submit"><span class="cf-bt">Send message</span><span aria-hidden="true">→</span></button>
+   <p class="cf-st" id="cgFormSt" role="status" aria-live="polite"></p>
+  </form>
   </div>
  </div>
 </section>

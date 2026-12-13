@@ -6,7 +6,7 @@ A static, single-page portfolio for Mohith Dande, featuring a crimson glass visu
 
 - `index.html` — page structure, project data, and inline interactions
 - `assets/crimson-gallery.css` — gallery styling and responsive layouts
-- `assets/crimson-gallery.js` — gallery and scroll interactions
+- `assets/crimson-gallery.js` — gallery and scroll interactions, plus contact form handling
 - `assets/projects/*.webp` — project cover illustrations
 - `assets/projects/source/*.svg` — editable SVG sources for those illustrations
 - `assets/mohith.webp` — portrait asset
@@ -18,7 +18,7 @@ Open `index.html` in a browser, or serve this folder with any static HTTP server
 
 ## Contact
 
-The contact section uses direct `mailto:` links and social profiles. It does not submit messages to a third-party form service. Fonts load from Google Fonts with local system fallbacks.
+The contact form submits through FormSubmit to `mohithdande3@gmail.com`. If submission fails, visitors can email directly. Fonts load from Google Fonts with local system fallbacks.
 
 ## Project imagery
 
