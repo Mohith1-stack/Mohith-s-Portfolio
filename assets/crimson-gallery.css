@@ -485,7 +485,7 @@ html.is-scrolling .cg-dot::after,html.is-scrolling .cg-thumb::after{animation-pl
 .cf-b:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .cf-b:disabled{opacity:.6;cursor:wait;transform:none}
 .cf-st{min-height:1.3em;margin:12px 0 0;font-size:.92rem;color:#b9b9c2}
-.cf-st.ok{color:#5fe08a}.cf-st.err{color:#ff7a88}
+.cf-st.ok{color:#5fe08a}.cf-st.err{color:#ff7a88}.cf-st.wait{color:#d9c68c}
 @media (min-width:1000px){.ct-grid{grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:56px}}
 @media (max-width:520px){.cf{padding:20px;border-radius:20px}.cf-r{grid-template-columns:1fr;gap:0}}
 

@@ -374,6 +374,7 @@
   var f = document.getElementById('cgForm'); if (!f) return;
   var st = document.getElementById('cgFormSt'), btn = f.querySelector('.cf-b'), bt = f.querySelector('.cf-bt');
   var say = function (m, c) { st.textContent = m; st.className = 'cf-st ' + (c || ''); };
+  var waitingTimer = 0;
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = {}, bad = false;
@@ -385,7 +386,10 @@
     if (bad) { say('Please fill in your name, a valid email and a message.', 'err'); return; }
     if (f.elements._honey.value) return;
     var to = f.getAttribute('data-to');
-    btn.disabled = true; bt.textContent = 'Sending…'; say('', '');
+    btn.disabled = true; bt.textContent = 'Sending…'; say('Submitting your message…', 'wait');
+    waitingTimer = setTimeout(function () {
+      say('Still waiting on FormSubmit. Keep this page open or use the direct email link below.', 'wait');
+    }, 5000);
     fetch('https://formsubmit.co/ajax/' + to, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ name: d.name, email: d.email, subject: d.subject || '(none)', message: d.message, _subject: 'Portfolio message from ' + d.name, _replyto: d.email, _template: 'table', _captcha: 'false' })
@@ -393,7 +397,7 @@
       if (j && (j.success === true || j.success === 'true')) { f.reset(); say('Thanks ' + d.name.split(' ')[0] + '! Your message was sent. I will get back to you soon.', 'ok'); }
       else throw new Error('x');
     }).catch(function () { say('Could not send right now. Please email me directly at ' + to + '.', 'err'); })
-      .then(function () { btn.disabled = false; bt.textContent = 'Send message'; });
+      .then(function () { clearTimeout(waitingTimer); waitingTimer = 0; btn.disabled = false; bt.textContent = 'Send message'; });
   });
 })();
 
