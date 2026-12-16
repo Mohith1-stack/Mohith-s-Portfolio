@@ -46,8 +46,8 @@
   });
   var N = PROJ.length;
   var errHide = function (e) { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; };   /* gradient fallback shows through */
-  var IMG = function (p, decor, lazy) {
-    return '<img src="' + p.f + '" width="1440" height="900"' + (lazy === false ? '' : ' loading="lazy"') + ' decoding="async" alt="' + (decor ? '' : esc(p.alt)) + '"' + (decor ? ' aria-hidden="true"' : '') + '>';
+  var IMG = function (p, decor, lazy, thumb) {
+    return '<img src="' + (thumb ? p.f.replace('-cover.webp', '-cover-t.webp') : p.f) + '" width="' + (thumb ? 680 : 1440) + '" height="' + (thumb ? 425 : 900) + '"' + (lazy === false ? '' : ' loading="lazy"') + ' decoding="async" alt="' + (decor ? '' : esc(p.alt)) + '"' + (decor ? ' aria-hidden="true"' : '') + '>';
   };
 
   /* ---------- jump to a project's panel in the gallery ---------- */
@@ -68,7 +68,7 @@
       for (var s = 0; s < 2; s++) {
         sets += '<div class="cg-set"' + (s ? ' aria-hidden="true"' : '') + '>' + d.o.filter(function (k) { return PROJ[k]; }).map(function (k, n) {
           var p = PROJ[k], st = '--w:' + d.w[n % 7] + 'px;--h:' + d.h[n % 7] + 'px';
-          var inner = IMG(p, !!s) + '<span class="cg-ov"></span><span class="cg-cat">' + esc(p.cat) + '</span><span class="cg-meta"><span class="cg-t">' + esc(p.name) + '</span><span class="cg-ar" aria-hidden="true">→</span></span>';
+          var inner = IMG(p, !!s, true, true) + '<span class="cg-ov"></span><span class="cg-cat">' + esc(p.cat) + '</span><span class="cg-meta"><span class="cg-t">' + esc(p.name) + '</span><span class="cg-ar" aria-hidden="true">→</span></span>';
           return s ? '<div class="cg-card" style="' + st + '" aria-hidden="true">' + inner + '</div>'
             : '<a class="cg-card" href="#builds" data-i="' + p.i + '" style="' + st + '" aria-label="' + esc(p.name + ', ' + p.cat + '. View project details') + '">' + inner + '</a>';
         }).join('') + '</div>';
@@ -374,7 +374,6 @@
   var f = document.getElementById('cgForm'); if (!f) return;
   var st = document.getElementById('cgFormSt'), btn = f.querySelector('.cf-b'), bt = f.querySelector('.cf-bt');
   var say = function (m, c) { st.textContent = m; st.className = 'cf-st ' + (c || ''); };
-  var waitingTimer = 0;
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = {}, bad = false;
@@ -386,10 +385,7 @@
     if (bad) { say('Please fill in your name, a valid email and a message.', 'err'); return; }
     if (f.elements._honey.value) return;
     var to = f.getAttribute('data-to');
-    btn.disabled = true; bt.textContent = 'Sending…'; say('Submitting your message…', 'wait');
-    waitingTimer = setTimeout(function () {
-      say('Still waiting on FormSubmit. Keep this page open or use the direct email link below.', 'wait');
-    }, 5000);
+    btn.disabled = true; bt.textContent = 'Sending…'; say('', '');
     fetch('https://formsubmit.co/ajax/' + to, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ name: d.name, email: d.email, subject: d.subject || '(none)', message: d.message, _subject: 'Portfolio message from ' + d.name, _replyto: d.email, _template: 'table', _captcha: 'false' })
@@ -397,7 +393,7 @@
       if (j && (j.success === true || j.success === 'true')) { f.reset(); say('Thanks ' + d.name.split(' ')[0] + '! Your message was sent. I will get back to you soon.', 'ok'); }
       else throw new Error('x');
     }).catch(function () { say('Could not send right now. Please email me directly at ' + to + '.', 'err'); })
-      .then(function () { clearTimeout(waitingTimer); waitingTimer = 0; btn.disabled = false; bt.textContent = 'Send message'; });
+      .then(function () { btn.disabled = false; bt.textContent = 'Send message'; });
   });
 })();
 

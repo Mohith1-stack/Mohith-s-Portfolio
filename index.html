@@ -312,9 +312,41 @@ nav.top.sc{background:rgba(5,5,5,.93);-webkit-backdrop-filter:none;backdrop-filt
 .bgw{will-change:auto;font-size:clamp(6rem,18vw,16rem)}.mq{will-change:auto}
 section.off *,section.off *::before,section.off *::after,.mqs.off *,.mqs.off *::before,.mqs.off *::after{animation-play-state:paused!important}
 </style>
+<link rel="stylesheet" href="assets/loader.css">
 <link rel="stylesheet" href="assets/crimson-gallery.css">
 </head>
 <body>
+<div id="cgLoad" role="status" aria-live="polite" aria-label="Loading portfolio">
+ <div class="cgl-p t"></div><div class="cgl-p b"></div><div class="cgl-bg"></div>
+ <div class="cgl-c">
+  <div class="cgl-m" aria-hidden="true">
+   <div class="cgl-g"></div>
+   <svg viewBox="0 0 200 200"><circle class="l-orbit" cx="100" cy="100" r="96"/><circle class="l-track" cx="100" cy="100" r="90"/><circle class="l-arc" id="cgLArc" cx="100" cy="100" r="90"/><circle class="l-dot" cx="100" cy="4" r="3.2"/></svg>
+   <div class="cgl-l"><i style="--i:0">D</i><i style="--i:1">M</i><i style="--i:2">K</i></div>
+  </div>
+  <div class="cgl-n" aria-hidden="true">Mohith Dande</div>
+  <div class="cgl-r" aria-hidden="true"><div class="cgl-bar"><b id="cgLBar"></b></div><div class="cgl-t"><span id="cgLSt">Initialising</span><span class="cgl-pc" id="cgLPc">00%</span></div></div>
+ </div>
+</div>
+<noscript><style>#cgLoad{display:none!important}html.cg-loading{overflow:auto!important}</style></noscript>
+<script>
+(function(){
+ var d=document,h=d.documentElement,L=d.getElementById('cgLoad');if(!L)return;
+ h.classList.add('cg-loading');
+ var bar=d.getElementById('cgLBar'),pc=d.getElementById('cgLPc'),st=d.getElementById('cgLSt'),arc=d.getElementById('cgLArc');
+ var RMq=matchMedia('(prefers-reduced-motion:reduce)').matches,MIN=RMq?250:1900,MAX=6000,t0=performance.now(),loaded=d.readyState==='complete',p=0,done=false;
+ var msgs=[[0,'Initialising'],[28,'Loading builds'],[56,'Tuning visuals'],[82,'Almost there'],[100,'Ready']];
+ function paint(v){var n=Math.round(v);bar.style.transform='scaleX('+(v/100)+')';arc.style.strokeDashoffset=565.5*(1-v/100);pc.textContent=(n<10?'0':'')+n+'%';for(var i=msgs.length-1;i>=0;i--)if(v>=msgs[i][0]){if(st.textContent!==msgs[i][1])st.textContent=msgs[i][1];break}}
+ function finish(){if(done)return;done=true;paint(100);setTimeout(function(){L.classList.add('out');setTimeout(function(){L.classList.add('gone');h.classList.remove('cg-loading');L.parentNode&&L.parentNode.removeChild(L);try{dispatchEvent(new Event('cg:loaded'))}catch(e){}},RMq?280:950)},RMq?0:260)}
+ function tick(now){if(done)return;var e=now-t0,target=Math.min(loaded?100:90,e/MIN*100);
+  p+=(target-p)*(loaded?.18:.08);if(p>99.4&&loaded)p=100;paint(p);
+  if(loaded&&p>=99.9&&e>=MIN)return finish();
+  if(e>MAX){loaded=true}
+  requestAnimationFrame(tick)}
+ if(loaded)setTimeout(function(){},0);else addEventListener('load',function(){loaded=true});
+ requestAnimationFrame(tick);
+})();
+</script>
 <a class="skip" href="#main">Skip to content</a>
 <div class="atmo" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div><div class="grain" aria-hidden="true"></div>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -572,10 +604,10 @@ if(fine&&!RM){
 /* Drifting background words: translate X from section scroll position (desktop+mobile), static if reduced motion */
 var bgw=[['about','SECURITY × AI',-1],['stack','STACK',-1],['journey','JOURNEY',1],['visuals','CRAFT',1],['contact','CONTACT',-1]].map(function(a){var sc=$('#'+a[0]),e=document.createElement('div');e.className='bgw';e.setAttribute('aria-hidden','true');e.textContent=a[1];sc.classList.add('hasbg');sc.insertBefore(e,sc.firstChild);return [sc,e,a[2]]});
 /* Scroll-velocity loop: bg parallax var, ticker skew (max 9deg) and ticker speed-up; stops itself when settled */
-var lastY=scrollY,vel=0,sk=0,run=false,atm=$('.atmo'),mqs=$$('.mq'),trs=$$('.tr'),ans=[],lr=1,skOn=false;
+var STL=window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'),lastY=scrollY,vel=0,sk=0,run=false,atm=$('.atmo'),mqs=$$('.mq'),trs=$$('.tr'),ans=[],lr=1,skOn=false;
 function mb(){if(!bgw)return;bgw.forEach(function(b){var r=b[0].getBoundingClientRect();b[3]=r.top+scrollY;b[4]=r.height})}
 mb();
-function vloop(){var y=scrollY;vel+=((y-lastY)-vel)*.2;lastY=y;atm.style.setProperty('--sy',y);
+function vloop(){var y=scrollY;vel+=((y-lastY)-vel)*.2;lastY=y;if(!STL)atm.style.setProperty('--sy',y);
  if(!RM){var h2=innerHeight;bgw.forEach(function(b){var t=b[3]-y;if(t+b[4]>0&&t<h2)b[1].style.setProperty('--bx',(t*b[2]*.45)+'px')});
   sk+=(Math.max(-9,Math.min(9,-vel*.35))-sk)*.15;var s2=Math.abs(sk)>.02;if(s2||skOn){skOn=s2;var tf=s2?'skewX('+sk.toFixed(2)+'deg)':'';mqs.forEach(function(m){m.style.transform=tf})}
   var rate=Math.round((1+Math.min(6,Math.abs(vel)*.25))*10)/10;if(rate!==lr){lr=rate;trs.forEach(function(t,i){var a=ans[i]||(t.getAnimations&&t.getAnimations()[0]);if(a){ans[i]=a;a.playbackRate=rate}})}}
@@ -639,13 +671,24 @@ sv.innerHTML='<defs><linearGradient id="cw" x1="0" x2="1"><stop offset="0" stop-
 var acc=[[gl,.06,760],[ring,.25,520],[sv,.32,420]];acc.forEach(function(a){L.insertBefore(a[0],L.firstChild)});
 /* particle canvas (one layer, 24/12/8 dots) */
 var pc=document.createElement('canvas'),cx=pc.getContext('2d'),pts=[];L.insertBefore(pc,L.firstChild);
-function psize(){var d=Math.min(devicePixelRatio||1,1.5);pc.width=vw*d;pc.height=vh*d;pc.style.width=vw+'px';pc.style.height=vh+'px';cx.setTransform(d,0,0,d,0,0)}
+function psize(){var d=1;pc.width=vw*d;pc.height=vh*d;pc.style.width=vw+'px';pc.style.height=vh+'px';cx.setTransform(d,0,0,d,0,0)}
 for(var i=0;i<[24,12,8][cls];i++)pts.push({x:R(),y:R(),vx:rr(-.12,.12),vy:rr(-.14,.06),r:rr(1,3),a:rr(.12,.5),g:i%6===0});
-var lastP=0;function pdraw(t){if(t&&t-lastP<30&&!RM&&alive){requestAnimationFrame(pdraw);return}lastP=t||0;cx.clearRect(0,0,vw,vh);pts.forEach(function(p){if(!RM){p.x+=p.vx/vw;p.y+=p.vy/vh;if(p.x<0)p.x=1;if(p.x>1)p.x=0;if(p.y<0)p.y=1;if(p.y>1)p.y=0}cx.globalAlpha=p.a;cx.fillStyle='#E5092A';cx.shadowBlur=p.g?12:0;cx.shadowColor='#FF263F';cx.beginPath();cx.arc(p.x*vw,p.y*vh,p.r,0,6.283);cx.fill()});cx.globalAlpha=1;cx.shadowBlur=0;if(!RM&&alive&&!document.hidden)requestAnimationFrame(pdraw)}
+var spr=document.createElement('canvas');spr.width=spr.height=48;(function(){var g=spr.getContext('2d').createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,'rgba(255,38,63,.65)');g.addColorStop(1,'rgba(255,38,63,0)');var c=spr.getContext('2d');c.fillStyle=g;c.fillRect(0,0,48,48)})();
+/* particles as compositor-animated dots (same positions, speeds, glow; no per-frame canvas redraw) */
+var pd=document.createElement('div');pd.className='pd';pd.setAttribute('aria-hidden','true');L.insertBefore(pd,L.firstChild);pc.style.display='none';
+function mkDots(){pd.textContent='';pts.forEach(function(p){var e=document.createElement('i');e.style.cssText='width:'+p.r*2+'px;height:'+p.r*2+'px;margin:'+(-p.r)+'px 0 0 '+(-p.r)+'px;opacity:'+p.a.toFixed(2)+(p.g?';box-shadow:0 0 12px #FF263F':'');pd.appendChild(e);
+ var x0=p.x*vw,y0=p.y*vh;if(RM||!e.animate){e.style.transform='translate('+x0+'px,'+y0+'px)';return}
+ var sx=p.vx*33,sy=p.vy*33,T=function(a,b,sp){return sp>0?(b-a)/sp:sp<0?(0-a)/sp:1e9};
+ function leg(x,y,first){var t=Math.min(T(x,vw,sx),T(y,vh,sy));if(!isFinite(t)||t<=0)t=1;if(t>1e8)t=1e8;var x1=x+sx*t,y1=y+sy*t;
+  var a=e.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate('+x1+'px,'+y1+'px)'}],{duration:t*1000,easing:'linear',fill:'forwards'});
+  a.onfinish=function(){var nx=x1>=vw?0:x1<=0?vw:x1,ny=y1>=vh?0:y1<=0?vh:y1;leg(nx,ny)}}
+ leg(x0,y0)})}
+mkDots();var _rz=0;addEventListener('resize',function(){clearTimeout(_rz);_rz=setTimeout(mkDots,250)});
+var lastP=0;function pdraw(t){return;if(t&&t-lastP<30&&!RM&&alive){requestAnimationFrame(pdraw);return}lastP=t||0;cx.clearRect(0,0,vw,vh);pts.forEach(function(p){if(!RM){p.x+=p.vx/vw;p.y+=p.vy/vh;if(p.x<0)p.x=1;if(p.x>1)p.x=0;if(p.y<0)p.y=1;if(p.y>1)p.y=0}cx.globalAlpha=p.a;cx.fillStyle='#E5092A';if(p.g)cx.drawImage(spr,p.x*vw-24,p.y*vh-24);cx.beginPath();cx.arc(p.x*vw,p.y*vh,p.r,0,6.283);cx.fill()});cx.globalAlpha=1;cx.shadowBlur=0;if(!RM&&alive&&!document.hidden)requestAnimationFrame(pdraw)}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!RM)requestAnimationFrame(pdraw)});
 /* layout + scroll loop (lerp .12; stops when settled) */
 var cur=scrollY,run=false;
-function layout(){vw=innerWidth;vh=innerHeight;maxS=Math.max(1,document.documentElement.scrollHeight-vh);items.forEach(function(b){b.x=b.xf*(vw-b.s);b.y0=b.yf*(vh+b.f*pf*maxS*.6)});psize()}
+function layout(){vw=innerWidth;vh=innerHeight;maxS=Math.max(1,document.documentElement.scrollHeight-vh);document.documentElement.style.setProperty('--ms',maxS);items.forEach(function(b){b.x=b.xf*(vw-b.s);b.y0=b.yf*(vh+b.f*pf*maxS*.6)});psize()}
 function wrap(y,h){var p=vh+h+80;return(((y+h)%p)+p)%p-h}
 function place(){var S=cur;items.forEach(function(b){var y=b.y0-b.f*pf*S,x=b.x+(b.side&&!RM?Math.sin(S/420+b.ph)*22*pf:0),on=y>-b.s-40&&y<vh+40;b.el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';if(on&&!b.in){b.in=1;b.el.classList.add('in')}if(on!==b.on){b.on=on;b.el.classList.toggle('off',!on)}});
  acc.forEach(function(a,i){var y=i===0?vh*.25+(S/maxS)*vh*.4:wrap((i===1?vh*.55:vh*.2)-a[1]*S,a[2]),x=i===0?(.05+(S/maxS)*.55)*vw:i===1?vw*.72:0;a[0].style.transform='translate3d('+x+'px,'+y+'px,0)'})}

@@ -1,0 +1,43 @@
+/* Loading screen: crimson glass intro. Pure CSS animation + a tiny script (see index.html). */
+html.cg-loading{overflow:hidden}
+#cgLoad{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;color:#fff;overflow:hidden;font-family:var(--fd,'Space Grotesk',system-ui,sans-serif);-webkit-tap-highlight-color:transparent}
+#cgLoad .cgl-p{position:absolute;left:0;right:0;height:50.2%;background:#050506;z-index:0;transition:transform .9s cubic-bezier(.76,0,.24,1)}
+#cgLoad .cgl-p.t{top:0}#cgLoad .cgl-p.b{bottom:0}
+#cgLoad .cgl-bg{position:absolute;inset:0;z-index:1;background:
+ radial-gradient(60vmax 60vmax at 50% 52%,rgba(229,9,42,.20),rgba(229,9,42,0) 62%),
+ linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/56px 56px,
+ linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/56px 56px;
+ -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,#000 28%,transparent 72%);mask-image:radial-gradient(circle at 50% 50%,#000 0,#000 28%,transparent 72%);
+ transition:opacity .5s .1s}
+#cgLoad .cgl-c{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:26px;transition:opacity .45s,transform .6s cubic-bezier(.22,1,.36,1)}
+#cgLoad .cgl-m{position:relative;width:min(46vw,220px);aspect-ratio:1;display:grid;place-items:center}
+#cgLoad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#cgLoad .l-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:2}
+#cgLoad .l-arc{fill:none;stroke:#ff2d46;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:565.5;stroke-dashoffset:565.5;transform:rotate(-90deg);transform-origin:50% 50%;filter:drop-shadow(0 0 6px rgba(255,45,70,.9))}
+#cgLoad .l-orbit{fill:none;stroke:rgba(255,45,70,.35);stroke-width:1;stroke-dasharray:2 9;transform-origin:50% 50%;animation:cgLSpin 14s linear infinite}
+#cgLoad .l-dot{fill:#ff2d46;filter:drop-shadow(0 0 8px #ff2d46);transform-origin:100px 100px;animation:cgLSpin 2.6s linear infinite}
+#cgLoad .cgl-g{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(255,45,70,.35),rgba(255,45,70,0) 68%);animation:cgLPulse 2.4s ease-in-out infinite}
+#cgLoad .cgl-l{position:relative;display:flex;font-weight:700;font-size:clamp(2rem,9vw,3.1rem);letter-spacing:.02em}
+#cgLoad .cgl-l i{font-style:normal;display:inline-block;opacity:0;transform:translateY(18px) scale(.9);filter:blur(6px);animation:cgLIn .7s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(.15s + var(--i)*.12s)}
+#cgLoad .cgl-l i:nth-child(2){color:#ff2d46;text-shadow:0 0 18px rgba(255,45,70,.75)}
+#cgLoad .cgl-n{font:500 .78rem/1 var(--fm,'JetBrains Mono',ui-monospace,monospace);letter-spacing:.42em;text-transform:uppercase;color:#cfc7ca;margin-right:-.42em;opacity:0;animation:cgLFade .6s .7s forwards}
+#cgLoad .cgl-r{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(72vw,300px);opacity:0;animation:cgLFade .6s .9s forwards}
+#cgLoad .cgl-bar{width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+#cgLoad .cgl-bar b{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#8a0016,#ff2d46,#ff6b7c);box-shadow:0 0 12px #ff2d46}
+#cgLoad .cgl-t{display:flex;justify-content:space-between;width:100%;font:500 .68rem/1 var(--fm,'JetBrains Mono',ui-monospace,monospace);letter-spacing:.18em;text-transform:uppercase;color:#8d868a}
+#cgLoad .cgl-t .cgl-pc{color:#ff6b7c;font-variant-numeric:tabular-nums}
+@keyframes cgLIn{to{opacity:1;transform:none;filter:none}}
+@keyframes cgLFade{to{opacity:1}}
+@keyframes cgLSpin{to{transform:rotate(360deg)}}
+@keyframes cgLPulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+/* exit: content lifts away, shutters open top/bottom */
+#cgLoad.out .cgl-c{opacity:0;transform:scale(1.08) translateY(-8px)}
+#cgLoad.out .cgl-bg{opacity:0}
+#cgLoad.out .cgl-p.t{transform:translateY(-101%)}
+#cgLoad.out .cgl-p.b{transform:translateY(101%)}
+#cgLoad.gone{display:none}
+@media (prefers-reduced-motion:reduce){
+ #cgLoad .l-orbit,#cgLoad .l-dot,#cgLoad .cgl-g{animation:none}
+ #cgLoad .cgl-l i,#cgLoad .cgl-n,#cgLoad .cgl-r{animation-duration:.01s;animation-delay:0s}
+ #cgLoad .cgl-p{transition-duration:.25s}#cgLoad .cgl-c{transition-duration:.2s}
+}

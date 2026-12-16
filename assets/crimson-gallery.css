@@ -445,9 +445,8 @@ html.is-scrolling .atmo i,html.is-scrolling .bi,html.is-scrolling .cols li,html.
 html.is-scrolling .wb,html.is-scrolling .gtxt,html.is-scrolling .mail::before,html.is-scrolling .role b,html.is-scrolling .hint::after,
 html.is-scrolling .cg-dot::after,html.is-scrolling .cg-thumb::after{animation-play-state:paused!important}
 
-/* The three large background blobs no longer drift on their own (a 62vw animated gradient layer x3 was the dominant paint cost).
-   They still move with scroll via the existing --sy parallax, and the bubble layer keeps the ambient motion. */
-.atmo i{animation:none!important}
+/* background blobs keep their ambient drift; each is its own compositor layer */
+.atmo i{will-change:transform}
 
 /* ===== v7.2: contact buttons stay a clean pill over the drifting bubbles; interactive edge bubbles removed ===== */
 .ib{display:none!important}
@@ -485,7 +484,7 @@ html.is-scrolling .cg-dot::after,html.is-scrolling .cg-thumb::after{animation-pl
 .cf-b:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .cf-b:disabled{opacity:.6;cursor:wait;transform:none}
 .cf-st{min-height:1.3em;margin:12px 0 0;font-size:.92rem;color:#b9b9c2}
-.cf-st.ok{color:#5fe08a}.cf-st.err{color:#ff7a88}.cf-st.wait{color:#d9c68c}
+.cf-st.ok{color:#5fe08a}.cf-st.err{color:#ff7a88}
 @media (min-width:1000px){.ct-grid{grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:56px}}
 @media (max-width:520px){.cf{padding:20px;border-radius:20px}.cf-r{grid-template-columns:1fr;gap:0}}
 
@@ -550,3 +549,26 @@ a,button,input,textarea,label{-webkit-tap-highlight-color:transparent}
 
 /* v7.13: background outline words slightly more visible */
 .bgw{-webkit-text-stroke:1px rgba(255,255,255,.18);color:rgba(255,45,70,.022)}
+
+/* v8 perf pass: every effect kept, done the cheap way */
+/* background blob parallax runs on the compositor (scroll-driven animation), no per-frame JS */
+@supports (animation-timeline:scroll()){
+ @media(prefers-reduced-motion:no-preference){
+  .atmo .a{translate:none;animation:fa 22s ease-in-out infinite alternate,cgPar linear both;animation-timeline:auto,scroll(root);--k:-.07}
+  .atmo .b{translate:none;animation:fb 18s ease-in-out infinite alternate,cgPar linear both;animation-timeline:auto,scroll(root);--k:.06}
+  .atmo .c{translate:none;animation:fa 27s ease-in-out infinite alternate-reverse,cgPar linear both;animation-timeline:auto,scroll(root);--k:-.11}
+ }
+}
+@keyframes cgPar{from{translate:0 0}to{translate:0 calc(var(--ms,0)*var(--k,0)*1px)}}
+.mq{will-change:transform}
+nav.top.sc{contain:layout paint}
+.cg-rails{content-visibility:auto;contain-intrinsic-size:auto 720px}
+.cg-rail{contain:layout paint}
+.cg-card{contain:layout paint style}
+.cg-pa img,.cg-card img{content-visibility:auto}
+.bgw{will-change:auto}
+html.is-scrolling .orb svg *,html.is-scrolling .spot{animation-play-state:paused}
+
+/* particle dots (replaces the full-screen canvas) */
+.pd{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pd i{position:absolute;left:0;top:0;border-radius:50%;background:#E5092A;will-change:transform}
